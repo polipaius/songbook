@@ -1605,6 +1605,7 @@ function syncFromRepo(){
       if(Array.isArray(d.playlists))playlists=d.playlists;
       saveSongs();savePlaylists();
       try{localStorage.setItem(DVKEY,String(d.dataVersion));}catch(e){}
+      currentId=null; // ridisegna anche la canzone già aperta con il testo nuovo
       route();
       if(seen>0)toast("Libreria aggiornata");
     }).catch(()=>{});
