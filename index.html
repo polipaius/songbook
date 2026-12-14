@@ -150,11 +150,12 @@
   :root[data-theme="dark"] .play{color:#1a1508}
   @media(prefers-color-scheme:dark){.play{color:#1a1508}}
   .play:active{transform:scale(.92)}
-  .dock .speed{flex:1;display:flex;align-items:center;gap:9px;padding-right:8px}
-  .dock .speed span{font-size:11px;color:var(--dim);white-space:nowrap}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:var(--surface-2);outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);cursor:pointer}
-  input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);cursor:pointer}
+  .dock .speed{flex:1;display:flex;align-items:center;gap:6px;padding-right:2px}
+  .dock .slab{font-size:12px;color:var(--dim);white-space:nowrap;margin-right:auto;padding-left:2px}
+  .dock .sbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:22px;line-height:1;display:grid;place-items:center;padding:0;transition:transform .08s ease}
+  .dock .sbtn:active{transform:scale(.92)}
+  .dock .sbtn:disabled{opacity:.35;cursor:default}
+  .dock .sval{min-width:2.2ch;text-align:center;font:600 18px/1 var(--mono);color:var(--text);font-variant-numeric:tabular-nums}
 
   /* ---------- editor overlay ---------- */
   .overlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
@@ -249,8 +250,10 @@
 <div class="dock" id="dock">
   <button class="play" id="playBtn" aria-label="Autoscroll">▶</button>
   <div class="speed">
-    <span>Autoscroll</span>
-    <input type="range" id="speed" min="8" max="150" step="2" value="40" aria-label="Velocità">
+    <span class="slab">Velocità</span>
+    <button class="sbtn" id="spDown" aria-label="Più lento">−</button>
+    <span class="sval" id="spVal" aria-live="polite">6</span>
+    <button class="sbtn" id="spUp" aria-label="Più veloce">+</button>
   </div>
 </div>
 
@@ -1091,7 +1094,7 @@ And I'll be always with you dancing under the sun`}
 /* ============================ STORAGE ============================ */
 const SKEY="mysongs.songs.v1", PKEY="mysongs.prefs.v1", PLKEY="mysongs.playlists.v1";
 function clone(o){return JSON.parse(JSON.stringify(o));}
-let songs=[], prefs={theme:"auto",size:20,speed:40}, playlists=[];
+let songs=[], prefs={theme:"auto",size:20,lvl:6}, playlists=[];
 
 // playlist di partenza (solo al primo avvio; se la cancelli resta cancellata)
 const DEFAULT_PLAYLISTS=[
@@ -1428,7 +1431,17 @@ function setSize(v){
 
 /* ============================ AUTOSCROLL ============================ */
 let scroll={on:false,raf:0,last:0,acc:0};
-const playBtn=$("#playBtn"), speedEl=$("#speed");
+const playBtn=$("#playBtn");
+// velocità a scatti 1-15: livello x 2 px/s a testo 20, proporzionale alla grandezza del testo
+const SP_MIN=1, SP_MAX=15;
+function pxPerSec(){return prefs.lvl*2*(prefs.size/20);}
+function setLvl(v){prefs.lvl=Math.max(SP_MIN,Math.min(SP_MAX,Math.round(v)));savePrefs();renderLvl();}
+function renderLvl(){
+  if(typeof prefs.lvl!=="number"||!isFinite(prefs.lvl))prefs.lvl=6;
+  $("#spVal").textContent=prefs.lvl;
+  $("#spDown").disabled=prefs.lvl<=SP_MIN;
+  $("#spUp").disabled=prefs.lvl>=SP_MAX;
+}
 function startScroll(){
   if(scroll.on)return;
   scroll.on=true;scroll.last=0;scroll.acc=0;
@@ -1442,8 +1455,8 @@ function stopScroll(){
 function tick(ts){
   if(!scroll.on)return;
   if(!scroll.last)scroll.last=ts;
-  const dt=Math.min(0.05,(ts-scroll.last)/1000);scroll.last=ts;
-  scroll.acc+=prefs.speed*dt;
+  const dt=Math.min(0.25,(ts-scroll.last)/1000);scroll.last=ts;
+  scroll.acc+=pxPerSec()*dt;
   if(scroll.acc>=1){
     const px=Math.floor(scroll.acc);scroll.acc-=px;
     const before=window.scrollY;
@@ -1453,8 +1466,8 @@ function tick(ts){
   scroll.raf=requestAnimationFrame(tick);
 }
 playBtn.addEventListener("click",()=>{scroll.on?stopScroll():startScroll();});
-speedEl.value=prefs.speed;
-speedEl.addEventListener("input",e=>{prefs.speed=+e.target.value;savePrefs();});
+$("#spDown").addEventListener("click",()=>setLvl(prefs.lvl-1));
+$("#spUp").addEventListener("click",()=>setLvl(prefs.lvl+1));
 
 /* ============================ EDITOR ============================ */
 let editingId=null;
@@ -1599,6 +1612,7 @@ function syncFromRepo(){
 
 /* ============================ BOOT ============================ */
 loadAll();
+renderLvl();
 applyTheme(prefs.theme);
 document.documentElement.style.setProperty("--lyric",prefs.size+"px");
 route();
