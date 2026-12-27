@@ -105,7 +105,7 @@
   .song .row1{display:flex;align-items:center;gap:9px}
   .song .title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.2}
   .song .preview{color:var(--dim);font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chip{font:700 10px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid var(--border);color:var(--dim)}
+  .chip{flex:none;white-space:nowrap;font:700 10px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid var(--border);color:var(--dim)}
   .chip.ita{color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
   .chip.chd{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));display:inline-flex;gap:4px;align-items:center}
   .empty{color:var(--dim);text-align:center;padding:50px 0;font-size:15px}
@@ -133,7 +133,11 @@
   .line.chorded{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:.1em;margin:.05em 0}
   .seg{display:inline-flex;flex-direction:column;justify-content:flex-end}
   .seg .ch{font:700 .74em/1.25 var(--mono);color:var(--chord);letter-spacing:.01em;white-space:pre;min-height:1.35em}
+  .seg .ch:not(:empty){padding-right:.45em}
+  .seg .ch.stretto{width:0;padding-right:0;overflow:visible}
   .seg .ly{white-space:pre}
+  .line.chorded .w{display:inline-flex;align-items:flex-end}
+  .line.soloacc{display:flex;flex-wrap:wrap;font:700 .74em/1.6 var(--mono);color:var(--chord);white-space:pre-wrap}
 
   /* ---------- autoscroll dock ---------- */
   .dock{
@@ -160,6 +164,7 @@
   /* ---------- editor overlay ---------- */
   .overlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
   .overlay.show{display:flex}
+  body.scrivo main,body.scrivo .dock,body.scrivo header.top{visibility:hidden}
   .ohead{border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
   .ohead .wrap{display:flex;align-items:center;gap:12px;height:60px}
   .ohead h3{font-family:var(--serif);font-size:18px;margin:0;flex:1}
@@ -176,6 +181,17 @@
   .help{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--dim);margin-bottom:16px;line-height:1.6}
   .help code{font-family:var(--mono);color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:1px 5px;border-radius:5px}
   .obtns{display:flex;flex-wrap:wrap;gap:10px}
+  .accbar{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:0 max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));max-width:760px;margin:0 auto;scrollbar-width:none}
+  .accbar::-webkit-scrollbar{display:none}
+  .accbar button{flex:none;min-width:48px;height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--chord);font:700 15px/1 var(--mono);touch-action:manipulation}
+  .accbar button.altro{color:var(--text);font:600 14px/1 var(--sans)}
+  .accbar button:active{background:var(--surface-2)}
+
+  /* ---------- salvataggio online ---------- */
+  .stato{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:10px 10px 10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:14px;color:var(--dim);line-height:1.4}
+  .stato>span{flex:1;min-width:0}
+  .stato .tbtn{height:44px;flex:none}
+  .stato .codice{display:block;font:700 24px/1.3 var(--mono);color:var(--text);letter-spacing:.06em}
   .obtns .grow{flex:1}
   .danger{color:#c0492b;border-color:color-mix(in srgb,#c0492b 40%,var(--border))}
   :root[data-theme="dark"] .danger,@media(prefers-color-scheme:dark){.danger{color:#e78a6f}}
@@ -262,14 +278,14 @@
     <h3 id="edTitleH">Modifica</h3>
     <button class="tbtn" id="edCancel">Annulla</button>
     <button class="tbtn accent" id="edSave">Salva</button>
-  </div></div>
+  </div><div class="accbar" id="accBar" role="toolbar" aria-label="Metti un accordo sopra la parola"></div></div>
   <div class="obody"><div class="wrap">
     <div class="help">
-      Accordi: scrivi <code>[G]</code> subito prima della parola dove cambia l'accordo, es. <code>[G]I feel it [Em]lifting</code>. Vengono mostrati in oro sopra il testo.<br>
+      Gli accordi stanno su una riga loro, sopra le parole. Tocca una parola e poi un accordo qui in alto: si mette al suo posto. Se lo tocchi di nuovo, si toglie. Puoi anche scriverli a mano.<br>
       Sezioni: una riga da sola come <code>[Verse 1]</code>, <code>[Chorus]</code>, <code>[Bridge]</code> diventa un'etichetta.
     </div>
     <label class="field"><span class="l">Titolo</span><input id="edTitle" type="text" autocomplete="off"></label>
-    <label class="field"><span class="l">Testo e accordi</span><textarea id="edBody" spellcheck="false"></textarea></label>
+    <label class="field"><span class="l">Testo e accordi</span><textarea id="edBody" spellcheck="false" autocorrect="off" autocomplete="off"></textarea></label>
     <div class="obtns">
       <button class="tbtn" id="edRestore">↺ Ripristina originale</button>
       <button class="tbtn danger" id="edDelete">Elimina canzone</button>
@@ -1092,7 +1108,8 @@ And I'll be always with you dancing under the sun`}
 ];
 
 /* ============================ STORAGE ============================ */
-const SKEY="mysongs.songs.v1", PKEY="mysongs.prefs.v1", PLKEY="mysongs.playlists.v1";
+const SKEY="mysongs.songs.v1", PKEY="mysongs.prefs.v1", PLKEY="mysongs.playlists.v1", TKEY="mysongs.token";
+let token="";try{token=localStorage.getItem(TKEY)||"";}catch(e){}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 let songs=[], prefs={theme:"auto",size:20,lvl:6}, playlists=[];
 
@@ -1110,80 +1127,150 @@ function loadAll(){
   try{saved=JSON.parse(localStorage.getItem(SKEY));}catch(e){}
   if(Array.isArray(saved)&&saved.length){
     songs=saved;
-    // aggiungi eventuali canzoni di default nuove non ancora salvate
-    const ids=new Set(songs.map(s=>s.id));
-    DEFAULT_SONGS.forEach(d=>{if(!ids.has(d.id))songs.push(clone(d));});
+    // aggiungi eventuali canzoni di default nuove non ancora salvate (da collegati comanda l'archivio online)
+    if(!token){const ids=new Set(songs.map(s=>s.id));
+    DEFAULT_SONGS.forEach(d=>{if(!ids.has(d.id))songs.push(clone(d));});}
   }else{
-    songs=DEFAULT_SONGS.map(clone);
+    songs=token&&base?clone(base.songs):DEFAULT_SONGS.map(clone);
   }
   let sp=null;
   try{sp=JSON.parse(localStorage.getItem(PLKEY));}catch(e){}
-  playlists=Array.isArray(sp)?sp:DEFAULT_PLAYLISTS.map(clone);
+  playlists=Array.isArray(sp)?sp:token&&base?clone(base.playlists):DEFAULT_PLAYLISTS.map(clone);
 }
-function saveSongs(){try{localStorage.setItem(SKEY,JSON.stringify(songs));}catch(e){}}
+function saveSongs(){try{localStorage.setItem(SKEY,JSON.stringify(songs));}catch(e){} mandaPresto();}
 function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(prefs));}catch(e){}}
-function savePlaylists(){try{localStorage.setItem(PLKEY,JSON.stringify(playlists));}catch(e){}}
+function savePlaylists(){try{localStorage.setItem(PLKEY,JSON.stringify(playlists));}catch(e){} mandaPresto();}
 
-/* ============================ CHORD PARSING ============================ */
+/* ============================ ACCORDI ============================ */
 const CHORD_RE=/^[A-G](##|bb|#|b)?(maj|min|dim|aug|sus|add|m|M|\+)?\d{0,2}(sus[24]|add\d{1,2})?((#|b)\d{1,2})*(\/[A-G](#|b)?)?$/;
 function isChord(t){t=t.trim();return t.length>0&&t.length<=12&&CHORD_RE.test(t);}
-function hasChords(body){
-  return body.split("\n").some(line=>{
-    const t=line.trim();
-    if(/^\[.+\]$/.test(t)) return false; // riga-sezione
-    let m,re=/\[([^\]]+)\]/g;
-    while((m=re.exec(line))!==null){if(isChord(m[1]))return true;}
-    return false;
-  });
-}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
 
-function parseLyricLine(line){
-  const matches=[]; let m,re=/\[([^\]]+)\]/g;
-  while((m=re.exec(line))!==null) matches.push(m);
-  if(!matches.length) return null; // niente accordi -> riga semplice
-  const segs=[];
-  const lead=line.slice(0,matches[0].index);
-  if(lead) segs.push({chord:"",text:lead});
-  for(let i=0;i<matches.length;i++){
-    const inner=matches[i][1];
-    const start=matches[i].index+matches[i][0].length;
-    const end=(i+1<matches.length)?matches[i+1].index:line.length;
-    const text=line.slice(start,end);
-    if(isChord(inner)) segs.push({chord:inner.trim(),text:text});
-    else segs.push({chord:"",text:"["+inner+"]"+text});
+
+/* Le canzoni si salvano in ChordPro ([Am]parola), ma si scrivono con gli accordi su una riga loro, sopra le parole:
+   inRighe() prepara il testo per l'editor, inChordPro() lo riporta com'è salvato. */
+const SEZ_RE=/^\[([^\[\]]+)\]$/, NOTA_RE=/^(Title|Language|Meter|Theme|Chords)\b/i;
+function eSezione(l){const m=l.trim().match(SEZ_RE);return !!m&&!isChord(m[1]);}
+function eNota(l){return NOTA_RE.test(l.trim());}
+function eRigaAccordi(l){const t=l.trim();return t!==""&&t.split(/\s+/).every(isChord);}
+function haAccordiDentro(l){return [...l.matchAll(/\[([^\[\]]+)\]/g)].some(m=>isChord(m[1]));}
+function leggiAccordi(l){return [...l.matchAll(/\S+/g)].map(m=>({col:m.index,ch:m[0]}));}
+function scriviAccordi(acc){ // ognuno alla sua colonna, con almeno uno spazio in mezzo
+  let r="";
+  acc.slice().sort((x,y)=>x.col-y.col).forEach(a=>{r=r.padEnd(Math.max(a.col,r?r.length+1:0))+a.ch;});
+  return r;
+}
+function smonta(riga){ // "[Am]ciao" -> parole e accordi con la colonna
+  const acc=[]; let testo="",da=0;
+  for(const m of riga.matchAll(/\[([^\[\]]+)\]/g)){
+    if(!isChord(m[1]))continue;
+    testo+=riga.slice(da,m.index);da=m.index+m[0].length;
+    acc.push({col:testo.length,ch:m[1].trim()});
   }
-  return segs;
+  return {testo:testo+riga.slice(da),acc};
+}
+function inRighe(body,originali){
+  return body.split("\n").map(riga=>{
+    if(eSezione(riga)||eNota(riga)||!haAccordiDentro(riga))return riga;
+    const {testo,acc}=smonta(riga), parole=testo.trimEnd();
+    const out=scriviAccordi(acc)+(parole.trim()?"\n"+parole:"");
+    if(originali&&!originali.has(out))originali.set(out,riga); // riga non toccata = resta identica
+    return out;
+  }).join("\n");
+}
+function unisci(rigaAcc,parole){
+  const acc=leggiAccordi(rigaAcc);
+  let prima=null;
+  const punti=acc.map(a=>{
+    let col=a.col;
+    // attaccato all'accordo prima solo perché non c'era posto: torna all'inizio della sua parola
+    if(prima&&a.col===prima.fine+1&&col<parole.length){
+      let i=col;while(i>0&&/\S/.test(parole[i-1])&&/\S/.test(parole[i]))i--;
+      if(i>prima.col)col=i;
+    }
+    prima={col:col,fine:a.col+a.ch.length};
+    return {col:col,ch:a.ch};
+  });
+  let r=parole;
+  punti.reverse().forEach(a=>{r=r.padEnd(a.col);r=r.slice(0,a.col)+"["+a.ch+"]"+r.slice(a.col);});
+  return r;
+}
+function inChordPro(testo,originali){
+  const righe=testo.replace(/\t/g,"    ").split("\n"), out=[];
+  for(let i=0;i<righe.length;i++){
+    const l=righe[i], sotto=righe[i+1];
+    if(!eRigaAccordi(l)){out.push(l);continue;}
+    const conParole=sotto!==undefined&&sotto.trim()!==""&&!eSezione(sotto)&&!eNota(sotto)&&!eRigaAccordi(sotto)&&!haAccordiDentro(sotto);
+    const chiave=conParole?l+"\n"+sotto:l;
+    if(originali&&originali.has(chiave))out.push(originali.get(chiave));
+    else if(conParole)out.push(unisci(l,sotto));
+    else out.push(l.trim().replace(/\S+/g,"[$&]"));
+    if(conParole)i++;
+  }
+  return out.join("\n");
+}
+function hasChords(body){
+  return inChordPro(body).split("\n").some(l=>!eNota(l)&&haAccordiDentro(l));
+}
+// Mette, cambia o toglie un accordo sopra la parola dove sta il cursore. Restituisce null se lì non c'è una parola.
+function mettiAccordo(testo,pos,ch){
+  const righe=testo.split("\n");
+  let n=0,inizio=0;
+  while(inizio+righe[n].length<pos){inizio+=righe[n].length+1;n++;}
+  let c=pos-inizio;
+  if(eRigaAccordi(righe[n])&&righe[n+1]!==undefined&&righe[n+1].trim()&&!eSezione(righe[n+1])&&!eRigaAccordi(righe[n+1])){inizio+=righe[n].length+1;n++;}
+  const l=righe[n];
+  if(!l.trim()||eSezione(l)||eNota(l)||eRigaAccordi(l)||haAccordiDentro(l))return null;
+  c=Math.min(c,l.length);
+  while(c>0&&(c===l.length||/\s/.test(l[c]))&&/\s/.test(l[c-1]))c--; // dopo la parola: torna alla parola
+  while(c>0&&/\S/.test(l[c-1]))c--;
+  while(c<l.length&&/\s/.test(l[c]))c++;
+  let fine=c;while(fine<l.length&&/\S/.test(l[fine]))fine++;
+  const sopra=n>0&&eRigaAccordi(righe[n-1]);
+  const acc=sopra?leggiAccordi(righe[n-1]):[];
+  const gia=acc.filter(a=>a.col>=c&&a.col<fine);
+  const nuovi=acc.filter(a=>!gia.includes(a));
+  if(!gia.some(a=>a.ch===ch))nuovi.push({col:c,ch:ch});
+  const riga=scriviAccordi(nuovi);
+  let cur=inizio+c;
+  if(sopra){cur+=riga?riga.length-righe[n-1].length:-(righe[n-1].length+1);righe.splice(n-1,1,...(riga?[riga]:[]));}
+  else{cur+=riga.length+1;righe.splice(n,0,riga);}
+  return {testo:righe.join("\n"),pos:cur};
+}
+
+function rigaConAccordi(riga){
+  const segs=[]; let da=0,ch="";
+  for(const m of riga.matchAll(/\[([^\[\]]+)\]/g)){
+    if(!isChord(m[1]))continue;
+    if(m.index>da||ch)segs.push({chord:ch,text:riga.slice(da,m.index)});
+    ch=m[1].trim();da=m.index+m[0].length;
+  }
+  segs.push({chord:ch,text:riga.slice(da)});
+  // se fino all'accordo dopo c'è posto, l'accordo non allarga lo spazio tra le parole
+  segs.forEach((s,i)=>{s.largo=s.text.trimEnd().length<=s.chord.length&&(i<segs.length-1||!s.text.trim());});
+  if(!segs.some(s=>s.text.trim()))return '<div class="line soloacc">'+esc(segs.map(s=>s.chord).filter(Boolean).join("   "))+'</div>';
+  // una parola per blocco, così sul telefono la riga va a capo tra le parole e l'accordo resta sopra la sua
+  const parole=[]; let w=[];
+  segs.forEach(s=>{
+    (s.text.match(/\s*\S+\s*|\s+/g)||[""]).forEach((t,i)=>{
+      if(w.length&&/\s$/.test(w[w.length-1].text)){parole.push(w);w=[];}
+      w.push({chord:i?"":s.chord,largo:s.largo,text:t});
+    });
+  });
+  if(w.length)parole.push(w);
+  return '<div class="line chorded">'+parole.map(w=>'<span class="w">'+w.map(s=>
+    '<span class="seg"><span class="ch'+(s.chord&&!s.largo?" stretto":"")+'">'+esc(s.chord)+'</span><span class="ly">'+esc(s.text===""?" ":s.text)+'</span></span>').join("")+'</span>').join("")+'</div>';
 }
 
 function renderLyrics(body){
-  const out=[];
-  body.split("\n").forEach(raw=>{
-    const t=raw.trim();
-    if(t===""){out.push('<div class="gap"></div>');return;}
-    const secMatch=t.match(/^\[(.+)\]$/);
-    if(secMatch){
-      if(isChord(secMatch[1])){
-        out.push('<div class="line chorded"><span class="seg"><span class="ch">'+esc(secMatch[1])+'</span><span class="ly"> </span></span></div>');
-      }else{
-        out.push('<div class="sec">'+esc(secMatch[1])+'</div>');
-      }
-      return;
-    }
-    if(/^(Title|Language|Meter|Theme|Chords)\b/i.test(t)){
-      out.push('<div class="note">'+esc(raw)+'</div>');return;
-    }
-    const segs=parseLyricLine(raw);
-    if(!segs){out.push('<div class="line plain">'+esc(raw)+'</div>');return;}
-    let html='<div class="line chorded">';
-    segs.forEach(s=>{
-      html+='<span class="seg"><span class="ch">'+esc(s.chord)+'</span><span class="ly">'+esc(s.text===""?" ":s.text)+'</span></span>';
-    });
-    html+='</div>';
-    out.push(html);
-  });
-  return out.join("");
+  return inChordPro(body).split("\n").map(raw=>{
+    if(raw.trim()==="")return '<div class="gap"></div>';
+    if(eSezione(raw))return '<div class="sec">'+esc(raw.trim().slice(1,-1))+'</div>';
+    if(eNota(raw))return '<div class="note">'+esc(raw)+'</div>';
+    return haAccordiDentro(raw)?rigaConAccordi(raw):'<div class="line plain">'+esc(raw)+'</div>';
+  }).join("");
 }
+/* ---------- fine accordi ---------- */
 
 /* ============================ VIEW ============================ */
 const $=s=>document.querySelector(s);
@@ -1192,8 +1279,8 @@ const main=$("#main"), backBtn=$("#backBtn"), brand=$("#brand"),
 let currentId=null, filter="", homeTab="songs", playCtx=null;
 
 function firstLyric(body){
-  const l=body.split("\n").find(x=>{const t=x.trim();return t&&!/^\[.+\]$/.test(t)&&!/^(Title|Language|Meter|Theme|Chords)\b/i.test(t);});
-  return l?l.replace(/\[[^\]]+\]/g,"").trim():"";
+  const l=inChordPro(body).split("\n").find(x=>!eSezione(x)&&!eNota(x)&&smonta(x).testo.trim());
+  return l?smonta(l).testo.trim():"";
 }
 
 function renderList(){
@@ -1223,8 +1310,8 @@ function renderSongsTab(){
       '<button class="tbtn" id="impBtn">Importa</button>'+
       '<button class="tbtn" id="expBtn">Esporta</button>'+
     '</div>'+
-    '<div id="listArea"></div>';
-  renderItems();
+    '<div id="statoArea"></div><div id="listArea"></div>';
+  renderItems();disegnaStato();
   $("#q").addEventListener("input",e=>{filter=e.target.value;renderItems();});
   $("#newBtn").addEventListener("click",newSong);
   $("#impBtn").addEventListener("click",()=>$("#importFile").click());
@@ -1233,7 +1320,7 @@ function renderSongsTab(){
 function renderItems(){
   const area=$("#listArea");if(!area)return;
   const q=filter.trim().toLowerCase();
-  const shown=songs.filter(s=>!q||s.title.toLowerCase().includes(q)||s.body.toLowerCase().includes(q));
+  const shown=songs.filter(s=>!q||s.title.toLowerCase().includes(q)||smonta(s.body).testo.toLowerCase().includes(q));
   if(!shown.length){area.innerHTML='<div class="empty">Nessuna canzone trovata.</div>';return;}
   area.innerHTML='<ul class="songs">'+shown.map(s=>{
     const ita=s.lang==="it"?'<span class="chip ita">ITA</span>':'';
@@ -1470,33 +1557,52 @@ $("#spDown").addEventListener("click",()=>setLvl(prefs.lvl-1));
 $("#spUp").addEventListener("click",()=>setLvl(prefs.lvl+1));
 
 /* ============================ EDITOR ============================ */
-let editingId=null;
+let editingId=null, righeOriginali=new Map(), testoAperto="", accLista=[];
+const edBody=$("#edBody"), accBar=$("#accBar");
 function openEditor(id){
   stopScroll();
   const s=songs.find(x=>x.id===id);if(!s)return;
   editingId=id;
   $("#edTitleH").textContent="Modifica canzone";
   $("#edTitle").value=s.title;
-  $("#edBody").value=s.body;
+  righeOriginali=new Map();
+  edBody.value=testoAperto=inRighe(s.body,righeOriginali);
+  edBody.setSelectionRange(0,0);edBody.scrollTop=edBody.scrollLeft=0;
+  disegnaAccBar(true);
   const isDefault=DEFAULT_SONGS.some(d=>d.id===id);
   $("#edRestore").classList.toggle("hidden",!isDefault);
   $("#edDelete").classList.toggle("hidden",isDefault);
-  overlay.classList.add("show");
+  overlay.classList.add("show");document.body.classList.add("scrivo");
   document.body.style.overflow="hidden";
+  adattaEditor();
 }
-function closeEditor(){overlay.classList.remove("show");document.body.style.overflow="";editingId=null;}
+function closeEditor(){
+  overlay.classList.remove("show");document.body.classList.remove("scrivo");overlay.removeAttribute("style");suPrima=0;
+  document.body.style.overflow="";editingId=null;
+}
+// iPhone con la tastiera aperta sposta la pagina in su: l'editor segue la parte che si vede, così Salva e accordi restano in alto
+const vista=window.visualViewport; let suPrima=0;
+function adattaEditor(){
+  if(!vista||!overlay.classList.contains("show")||vista.scale>1.01)return;
+  const su=Math.max(0,vista.offsetTop);
+  overlay.style.top=su+"px";overlay.style.bottom="auto";overlay.style.height=vista.height+"px";
+  overlay.querySelector(".obody").scrollTop+=su-suPrima; // la riga su cui scrivi non si muove
+  suPrima=su;
+}
+if(vista){vista.addEventListener("resize",adattaEditor);vista.addEventListener("scroll",adattaEditor);}
 $("#edCancel").addEventListener("click",closeEditor);
 $("#edSave").addEventListener("click",()=>{
-  const s=songs.find(x=>x.id===editingId);if(!s)return;
+  let s=songs.find(x=>x.id===editingId);
+  if(!s){s={id:editingId,lang:"it",title:"",body:""};songs.unshift(s);} // eliminata intanto da un altro dispositivo
   s.title=$("#edTitle").value.trim()||"Senza titolo";
-  s.body=$("#edBody").value;
+  if(edBody.value!==testoAperto)s.body=inChordPro(edBody.value,righeOriginali);
   const ctx=playCtx?{plId:playCtx.plId}:undefined;
-  saveSongs();closeEditor();openSong(s.id,ctx);toast("Salvato");
+  saveSongs();closeEditor();openSong(s.id,ctx);toast(token?"Salvata":"Salvata solo su questo dispositivo");
 });
 $("#edRestore").addEventListener("click",()=>{
   const d=DEFAULT_SONGS.find(x=>x.id===editingId);if(!d)return;
   if(!confirm("Ripristinare il testo originale di questa canzone?"))return;
-  $("#edTitle").value=d.title;$("#edBody").value=d.body;
+  $("#edTitle").value=d.title;edBody.value=inRighe(d.body,righeOriginali);disegnaAccBar();
 });
 $("#edDelete").addEventListener("click",()=>{
   if(!confirm("Eliminare definitivamente questa canzone?"))return;
@@ -1505,6 +1611,42 @@ $("#edDelete").addEventListener("click",()=>{
   playlists.forEach(p=>{p.songIds=p.songIds.filter(x=>x!==gone);});
   saveSongs();savePlaylists();closeEditor();homeTab="songs";location.hash="";renderList();toast("Eliminata");
 });
+function disegnaAccBar(daCapo){
+  const usati=new Set(daCapo?[]:accLista); // i pulsanti non cambiano posto mentre scrivi: i nuovi vanno in fondo
+  edBody.value.split("\n").forEach(l=>{
+    if(eRigaAccordi(l))leggiAccordi(l).forEach(a=>usati.add(a.ch));
+    else if(!eNota(l)&&haAccordiDentro(l))smonta(l).acc.forEach(a=>usati.add(a.ch));
+  });
+  ["Am","C","Dm","Em","F","G"].forEach(c=>usati.add(c)); // prima quelli della canzone, poi i giri di casa: La minore e Do
+  accLista=[...usati];
+  accBar.innerHTML=accLista.map(c=>'<button type="button" data-ch="'+esc(c)+'">'+esc(c)+'</button>').join("")+'<button type="button" class="altro">+ Altro</button>';
+}
+accBar.addEventListener("mousedown",e=>e.preventDefault()); // il cursore resta sulla parola
+accBar.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const pos=edBody.selectionStart;
+  let ch=b.dataset.ch;
+  if(!ch){
+    ch=prompt("Accordo (per esempio Am, G, F#m, C/E):","");
+    if(ch===null||!ch.trim())return;
+    ch=ch.trim();ch=ch[0].toUpperCase()+ch.slice(1);
+    if(!isChord(ch)){toast("«"+ch+"» non è una sigla che conosco");return;}
+  }
+  const r=mettiAccordo(edBody.value,pos,ch);
+  if(!r){toast("Prima tocca una parola del testo");return;}
+  const sx=edBody.scrollLeft,su=edBody.scrollTop;
+  edBody.value=r.testo;edBody.focus({preventScroll:true});edBody.setSelectionRange(r.pos,r.pos);
+  edBody.scrollLeft=sx;edBody.scrollTop=su;
+  disegnaAccBar();
+});
+edBody.addEventListener("input",()=>{
+  // iPhone cambia due spazi in ". ": in una riga di accordi rimetto lo spazio
+  const v=edBody.value,p=edBody.selectionStart,da=v.lastIndexOf("\n",p-1)+1;
+  let a=v.indexOf("\n",p);if(a<0)a=v.length;
+  const l=v.slice(da,a),pulita=l.replace(/\./g," ");
+  if(pulita!==l&&eRigaAccordi(pulita)){edBody.setRangeText(pulita,da,a);edBody.setSelectionRange(p,p);}
+});
+edBody.addEventListener("click",()=>disegnaAccBar()); // non a ogni lettera: «F#m7» non deve lasciare F, F#, F#m
 function newSong(){
   const id="song-"+Date.now();
   playCtx=null;
@@ -1538,7 +1680,7 @@ $("#importFile").addEventListener("change",e=>{
       const clean=arr.filter(x=>x&&x.id&&typeof x.title==="string"&&typeof x.body==="string")
                      .map(x=>({id:String(x.id),lang:x.lang==="it"?"it":"en",title:x.title,body:x.body}));
       if(!clean.length)throw 0;
-      if(!confirm("Importare "+clean.length+" canzoni? Sostituiranno canzoni e playlist attuali su questo dispositivo."))return;
+      if(!confirm("Importare "+clean.length+" canzoni? Sostituiranno canzoni e playlist attuali "+(token?"su tutti i dispositivi collegati":"su questo dispositivo")+"."))return;
       songs=clean;saveSongs();
       if(data&&Array.isArray(data.playlists)){
         playlists=data.playlists
@@ -1592,10 +1734,150 @@ function route(){
   renderList();
 }
 
-/* ============================ SYNC (repo = fonte di verità) ============================ */
-const DVKEY="mysongs.dataVersion";
+/* ============================ UNIONE ============================
+   Funzioni senza effetti. Uno stato è {songs,playlists}. */
+const LISTE=[["songs","canzone","delCanzone",x=>[x.lang,x.title,x.body]],["playlists","scaletta","delScaletta",x=>[x.name,x.songIds]]];
+function uguali(campi,a,b){return JSON.stringify(campi(a))===JSON.stringify(campi(b));}
+function trova(lista,id){return lista.find(x=>x.id===id);}
+// cosa è cambiato da uno stato all'altro, come operazioni per l'archivio
+function differenze(da,a){
+  const ops=[];
+  LISTE.forEach(([k,metti,togli,campi])=>{
+    a[k].forEach(x=>{const v=trova(da[k],x.id);if(!v||!uguali(campi,v,x))ops.push({op:metti,doc:x});});
+    da[k].forEach(x=>{if(!trova(a[k],x.id))ops.push({op:togli,id:x.id});});
+  });
+  return ops;
+}
+// come fa l'archivio: le voci nuove in cima, nel loro ordine
+function applicaOps(stato,ops){
+  const r={};
+  LISTE.forEach(([k,metti,togli])=>{
+    let lista=stato[k].slice();const nuove=[];
+    ops.forEach(o=>{
+      if(o.op===togli)lista=lista.filter(x=>x.id!==o.id);
+      if(o.op===metti){const i=lista.findIndex(x=>x.id===o.doc.id);if(i>=0)lista[i]=o.doc;else nuove.push(o.doc);}
+    });
+    r[k]=nuove.concat(lista);
+  });
+  return r;
+}
+// una mia modifica che l'archivio ha perso (due dispositivi nello stesso momento): va rimandata
+function perse(base,online,mandate){
+  const toccate=new Set(mandate.map(o=>o.id||o.doc.id));
+  return base.songs.filter(x=>{const y=trova(online.songs,x.id);return y&&!toccate.has(x.id)&&(x.agg||0)>(y.agg||0);}).map(x=>({op:"canzone",doc:x}));
+}
+// primo collegamento: "partenza" è il data.json uguale per tutti. Le modifiche fatte qui salgono; se la stessa
+// canzone è cambiata anche online, la versione di qui diventa una canzone in più. Non si cancella niente.
+function primoCollegamento(partenza,qui,online,suffisso){
+  const ops=[];
+  LISTE.forEach(([k,metti,,campi])=>qui[k].forEach(x=>{
+    const p=trova(partenza[k],x.id), o=trova(online[k],x.id);
+    if((o&&uguali(campi,x,o))||(p&&uguali(campi,x,p)))return;
+    if(!o||(p&&uguali(campi,o,p))){ops.push({op:metti,doc:x});return;}
+    const copia=Object.assign({},x,{id:x.id+"-"+suffisso});
+    if(k==="songs")copia.title+=" (altra versione)";else copia.name+=" (altra versione)";
+    ops.push({op:metti,doc:copia});
+  }));
+  return ops;
+}
+
+/* ============================ SYNC ============================
+   Dispositivo collegato: canzoni e scalette stanno nell'archivio online di App Studio (repo Polipaius/handpan,
+   functions/api/canzoni) e valgono su tutti. "base" è l'ultimo stato online visto qui: quello che è diverso è
+   ancora da mandare, quindi senza rete si scrive lo stesso e parte tutto appena torna.
+   Non collegato: come prima, si legge data.json e le modifiche restano qui. */
+const API=(location.hostname==="localhost"?"http://localhost:8788":"https://studio-musica.pages.dev")+"/api/canzoni";
+const BKEY="mysongs.base.v1", DVKEY="mysongs.dataVersion";
+let base=null, inVolo=false, ancora=false, problema="", presto=0;
+try{base=JSON.parse(localStorage.getItem(BKEY));}catch(e){}
+function ricorda(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));}catch(e){}}
+function mandaPresto(){if(!token)return;clearTimeout(presto);presto=setTimeout(sincronizza,300);}
+function chiama(percorso,corpo,t){
+  const h={};if(t)h.authorization="Bearer "+t;if(corpo)h["content-type"]="application/json";
+  return fetch(API+percorso,{method:corpo?"POST":"GET",headers:h,body:corpo?JSON.stringify(corpo):undefined,cache:"no-store"});
+}
+function adotta(nuovo){
+  const prima=clone({songs,playlists});
+  const tieni=(lista,nuova)=>nuova.map(n=>{const v=trova(lista,n.id);return v?Object.assign(v,clone(n)):clone(n);}); // stessi oggetti (le finestre aperte li stanno usando), mai pezzi in comune con base
+  songs=tieni(songs,nuovo.songs);playlists=tieni(playlists,nuovo.playlists);
+  ricorda(SKEY,songs);ricorda(PLKEY,playlists);
+  if(differenze(prima,{songs,playlists}).length)ridisegna(prima);
+}
+function ridisegna(prima){
+  const y=window.scrollY;
+  if(currentId){
+    const v=trova(prima.songs,currentId), n=trova(songs,currentId);
+    if(v&&n&&uguali(LISTE[0][3],v,n))return; // la canzone aperta non è cambiata: non la muovo
+    currentId=null;
+  }else if($("#listArea")){renderItems();brandSub.textContent=songs.length+" canzoni";return;}
+  route();window.scrollTo(0,y);
+}
+async function sincronizza(){
+  if(!token)return;
+  if(inVolo){ancora=true;return;}
+  inVolo=true;ancora=false;
+  const inviato=clone({songs,playlists}), ops=base?differenze(base,inviato):[];
+  try{
+    const r=await chiama("",ops.length?{ops:ops}:null,token);
+    if(r.status===401){token="";ricorda(TKEY,null);toast("Dispositivo scollegato: ricollegalo");return;}
+    if(!r.ok)throw new Error(r.status===400||r.status===413?"rifiutata":"rete");
+    const online=await r.json();
+    if(!online.songs.length&&songs.length>1)throw new Error("rete"); // archivio vuoto = errore, mai svuotare il dispositivo
+    const rimanda=base?perse(base,online,ops):[];
+    const durante=differenze(inviato,{songs,playlists}); // scritto qui mentre si aspettava la risposta
+    base={songs:online.songs,playlists:online.playlists};ricorda(BKEY,base);
+    adotta(applicaOps(base,rimanda.concat(durante)));
+    if(rimanda.length||durante.length)ancora=true;
+    problema="";
+  }catch(e){problema=e.message==="rifiutata"?"rifiutata":"rete";ancora=false;}
+  finally{inVolo=false;disegnaStato();if(ancora)sincronizza();}
+}
+async function collega(codice){
+  try{
+    await syncFromRepo();
+    const p=await fetch("data.json?cb="+Date.now(),{cache:"no-store"});if(!p.ok)throw 0;
+    const partenza=await p.json();
+    const r=await chiama("/collega",{codice:codice});
+    if(r.status===403){toast("Codice scaduto o sbagliato");return;}
+    if(!r.ok)throw 0;
+    const t=(await r.json()).token;
+    const o=await chiama("",null,t);if(!o.ok)throw 0;
+    const online=await o.json();if(!online.songs.length)throw 0;
+    const mie=primoCollegamento(partenza,{songs,playlists},online,Date.now().toString(36));
+    base={songs:online.songs,playlists:online.playlists};ricorda(BKEY,base);
+    token=t;ricorda(TKEY,t);
+    adotta(applicaOps(base,mie));
+    toast("Dispositivo collegato");
+    await sincronizza();
+  }catch(e){toast("Serve la rete per collegare il dispositivo");}
+  finally{disegnaStato();}
+}
+let codice="";
+function disegnaStato(){
+  const area=$("#statoArea");if(!area)return;
+  if(!token){
+    area.innerHTML='<div class="stato"><span>Le modifiche restano solo su questo dispositivo.</span><button class="tbtn" id="stBtn">Collega</button></div>';
+    $("#stBtn").addEventListener("click",()=>{const c=prompt("Codice preso da un dispositivo già collegato:","");if(c&&c.trim())collega(c);});
+    return;
+  }
+  const daMandare=!base||differenze(base,{songs,playlists}).length>0;
+  const testo=codice?'<span class="codice">'+codice.slice(0,4)+"-"+codice.slice(4)+'</span>Sull\'altro dispositivo: Songbook, Collega. Vale 15 minuti, una volta sola.'
+    :problema==="rifiutata"?"Una modifica non è stata accettata online: per ora resta solo qui."
+    :problema?(daMandare?"Senza rete: salvo online appena torna.":"Senza rete.")
+    :"Canzoni salvate online.";
+  area.innerHTML='<div class="stato"><span>'+testo+'</span><button class="tbtn" id="stBtn">'+(codice?"Chiudi":"Collega un altro")+'</button></div>';
+  $("#stBtn").addEventListener("click",async()=>{
+    if(codice){codice="";disegnaStato();return;}
+    try{const r=await chiama("/codice",{},token);if(!r.ok)throw 0;codice=(await r.json()).codice;}
+    catch(e){toast("Serve la rete per collegare un dispositivo");}
+    disegnaStato();
+  });
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sincronizza();});
+window.addEventListener("online",sincronizza);
+
 function syncFromRepo(){
-  fetch("data.json?cb="+Date.now(),{cache:"no-store"})
+  return fetch("data.json?cb="+Date.now(),{cache:"no-store"})
     .then(r=>r.ok?r.json():null)
     .then(d=>{
       if(!d||typeof d.dataVersion!=="number"||!Array.isArray(d.songs))return;
@@ -1604,7 +1886,7 @@ function syncFromRepo(){
       songs=d.songs;
       if(Array.isArray(d.playlists))playlists=d.playlists;
       saveSongs();savePlaylists();
-      try{localStorage.setItem(DVKEY,String(d.dataVersion));}catch(e){}
+      ricorda(DVKEY,String(d.dataVersion));
       currentId=null; // ridisegna anche la canzone già aperta con il testo nuovo
       route();
       if(seen>0)toast("Libreria aggiornata");
@@ -1612,12 +1894,16 @@ function syncFromRepo(){
 }
 
 /* ============================ BOOT ============================ */
+const invito=location.hash.match(/^#collega=([A-Za-z0-9-]+)$/); // link di scripts/collega-songbook.sh
+if(invito)history.replaceState(null,"",location.pathname);
 loadAll();
 renderLvl();
 applyTheme(prefs.theme);
 document.documentElement.style.setProperty("--lyric",prefs.size+"px");
 route();
-syncFromRepo();
+if(token)sincronizza();
+else if(invito)collega(invito[1]);
+else syncFromRepo();
 </script>
 </body>
 </html>
