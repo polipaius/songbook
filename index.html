@@ -109,6 +109,7 @@
   .chip.ita{color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
   .chip.chd{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));display:inline-flex;gap:4px;align-items:center}
   .empty{color:var(--dim);text-align:center;padding:50px 0;font-size:15px}
+  .ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.2em}
 
   /* ---------- reader ---------- */
   .reader{padding-top:8px}
@@ -214,6 +215,8 @@
   li.pl .plmeta{flex:1;min-width:0}
   li.pl .plname{font-family:var(--serif);font-size:18px;font-weight:600}
   li.pl .plcount{color:var(--dim);font-size:13px}
+  li.pl.arch{grid-column:1/-1;margin-top:6px}
+  .plrow .tbtn{height:44px;flex:none}
   .pllist{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
   .plrow{display:flex;align-items:center;gap:11px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
   .plrow .num{font:700 13px/1 var(--mono);color:var(--accent);width:22px;text-align:right;flex:none}
@@ -1283,13 +1286,23 @@ function firstLyric(body){
   return l?smonta(l).testo.trim():"";
 }
 
+/* Una canzone archiviata esce dall'elenco e da «Aggiungi canzoni»; resta nell'archivio (#/archivio), nella ricerca e nelle scalette che la usano già. */
+const ICO_ARCH='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v4h-17zM5 8.5v11h14v-11M9.5 12.5h5"/></svg>';
+function attive(){return songs.filter(s=>!s.archiviata);}
+function quante(n){return n+(n===1?" canzone":" canzoni");}
+function daArchivio(id){return !filter.trim()&&songs.some(s=>s.id===id&&s.archiviata);} // dalla ricerca si torna alla ricerca
+function archivia(id,si){
+  const s=songs.find(x=>x.id===id);if(!s)return;
+  s.archiviata=si;saveSongs();toast(si?"Archiviata":"Di nuovo tra le canzoni");
+}
+
 function renderList(){
   stopScroll();
   currentId=null; playCtx=null;
   backBtn.classList.add("hidden");
   brand.classList.remove("hidden");
   dock.classList.remove("show");
-  brandSub.textContent=songs.length+" canzoni";
+  brandSub.textContent=quante(attive().length);
   main.className="wrap";
   main.innerHTML=
     '<div class="tabs">'+
@@ -1320,14 +1333,36 @@ function renderSongsTab(){
 function renderItems(){
   const area=$("#listArea");if(!area)return;
   const q=filter.trim().toLowerCase();
-  const shown=songs.filter(s=>!q||s.title.toLowerCase().includes(q)||smonta(s.body).testo.toLowerCase().includes(q));
-  if(!shown.length){area.innerHTML='<div class="empty">Nessuna canzone trovata.</div>';return;}
-  area.innerHTML='<ul class="songs">'+shown.map(s=>{
+  const archiviate=songs.filter(s=>s.archiviata);
+  const shown=attive().concat(q?archiviate:[]).filter(s=>!q||s.title.toLowerCase().includes(q)||smonta(s.body).testo.toLowerCase().includes(q));
+  const riga=!q&&archiviate.length?'<li class="pl arch" id="archRow"><span class="plicon">'+ICO_ARCH+'</span><div class="plmeta"><div class="plname">Archivio</div><div class="plcount">'+quante(archiviate.length)+'</div></div><span class="plicon">›</span></li>':'';
+  area.innerHTML=(shown.length?'':'<div class="empty">Nessuna canzone'+(q?' trovata':'')+'.</div>')+'<ul class="songs">'+shown.map(s=>{
     const ita=s.lang==="it"?'<span class="chip ita">ITA</span>':'';
     const chd=hasChords(s.body)?'<span class="chip chd">♪ accordi</span>':'';
-    return '<li class="song" data-id="'+s.id+'"><div class="row1"><span class="title">'+esc(s.title)+'</span>'+ita+chd+'</div><div class="preview">'+esc(firstLyric(s.body))+'</div></li>';
-  }).join("")+'</ul>';
+    return '<li class="song" data-id="'+s.id+'"><div class="row1"><span class="title">'+esc(s.title)+'</span>'+ita+chd+(s.archiviata?'<span class="chip">archiviata</span>':'')+'</div><div class="preview">'+esc(firstLyric(s.body))+'</div></li>';
+  }).join("")+riga+'</ul>';
+  if(riga)$("#archRow").addEventListener("click",()=>{location.hash="#/archivio";});
   area.querySelectorAll("li.song").forEach(li=>li.addEventListener("click",()=>openSong(li.dataset.id)));
+}
+function openArchivio(){
+  stopScroll();
+  currentId=null; playCtx=null; homeTab="songs";
+  backBtn.classList.remove("hidden");
+  backBtn.textContent="‹ Canzoni";
+  brand.classList.add("hidden");
+  dock.classList.remove("show");
+  window.scrollTo(0,0);
+  const arch=songs.filter(s=>s.archiviata);
+  main.className="wrap reader";
+  main.innerHTML='<h2>Archivio</h2><div class="rmeta">'+quante(arch.length)+'</div>'+
+    (arch.length?'<div class="pllist">'+arch.map(s=>
+      '<div class="plrow"><div class="pt" data-open="'+s.id+'"><div class="t">'+esc(s.title)+'</div><div class="s">'+(s.lang==="it"?"Italiano":"English")+(hasChords(s.body)?" · accordi":"")+'</div></div>'+
+      '<button class="tbtn" data-rip="'+s.id+'">Ripristina</button></div>').join("")+'</div>'
+    :'<div class="empty">Archivio vuoto.<br>Per archiviare una canzone, aprila e tocca «Archivia».</div>');
+  main.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openSong(el.dataset.open)));
+  main.querySelectorAll("[data-rip]").forEach(el=>el.addEventListener("click",()=>{
+    const y=window.scrollY;archivia(el.dataset.rip,false);openArchivio();window.scrollTo(0,y);
+  }));
 }
 function renderPlaylistsTab(){
   const area=$("#homeArea");if(!area)return;
@@ -1370,7 +1405,7 @@ function openPlaylist(id){
       const s=songs.find(x=>x.id===sid);
       return '<div class="plrow">'+
         '<span class="num">'+(i+1)+'</span>'+
-        '<div class="pt" data-open="'+sid+'"><div class="t">'+esc(s.title)+'</div><div class="s">'+(s.lang==="it"?"Italiano":"English")+(hasChords(s.body)?" · accordi":"")+'</div></div>'+
+        '<div class="pt" data-open="'+sid+'"><div class="t">'+esc(s.title)+'</div><div class="s">'+(s.lang==="it"?"Italiano":"English")+(hasChords(s.body)?" · accordi":"")+(s.archiviata?" · archiviata":"")+'</div></div>'+
         '<div class="ord"><button class="mini" data-up="'+i+'" aria-label="Su">▲</button><button class="mini" data-down="'+i+'" aria-label="Giù">▼</button></div>'+
         '<button class="rm" data-rm="'+sid+'" aria-label="Rimuovi dalla playlist">✕</button>'+
       '</div>';
@@ -1419,7 +1454,7 @@ function openPicker(plId){
   bg.innerHTML='<div class="sheet">'+
     '<div class="sh"><h4>Aggiungi canzoni</h4><button class="tbtn accent" id="pkDone">Fatto</button></div>'+
     '<div class="sh"><label class="search" style="width:100%"><span class="mag">⌕</span><input id="pkq" type="search" placeholder="Cerca canzone..."></label></div>'+
-    '<div class="sb">'+songs.map(s=>{
+    '<div class="sb">'+songs.filter(s=>!s.archiviata||p.songIds.includes(s.id)).map(s=>{
       const on=p.songIds.includes(s.id);
       return '<div class="pick '+(on?"on":"")+'" data-id="'+s.id+'" data-t="'+esc(s.title.toLowerCase())+'"><span class="box">'+(on?"✓":"")+'</span><span class="pn">'+esc(s.title)+'</span></div>';
     }).join("")+'</div></div>';
@@ -1472,10 +1507,10 @@ function openSong(id,ctx){
   if(ctx&&ctx.plId){playCtx={plId:ctx.plId};location.hash="#/pl/"+ctx.plId+"/"+id;}
   else{playCtx=null;location.hash="#/"+id;}
   backBtn.classList.remove("hidden");
-  backBtn.textContent=playCtx?"‹ Scaletta":"‹ Canzoni";
+  backBtn.textContent=playCtx?"‹ Scaletta":daArchivio(id)?"‹ Archivio":"‹ Canzoni";
   brand.classList.add("hidden");
   window.scrollTo(0,0);
-  const meta=[s.lang==="it"?"Italiano":"English"];
+  const meta=[s.lang==="it"?"Italiano":"English"];if(s.archiviata)meta.push("archiviata");
   let nav="", valid=[], pl=null, pos=-1;
   if(playCtx){
     pl=playlists.find(x=>x.id===playCtx.plId);
@@ -1500,11 +1535,16 @@ function openSong(id,ctx){
       '<button id="szUp" aria-label="Testo più grande">A+</button></div>'+
       '<button class="tbtn" id="addToBtn">☰+ Playlist</button>'+
       '<button class="tbtn" id="editBtn">✎ Modifica</button>'+
+      '<button class="tbtn" id="archBtn">'+ICO_ARCH+(s.archiviata?' Ripristina':' Archivia')+'</button>'+
     '</div>'+
     '<div class="lyrics" id="lyrics">'+renderLyrics(s.body)+'</div>';
   dock.classList.add("show");
   $("#editBtn").addEventListener("click",()=>openEditor(id));
   $("#addToBtn").addEventListener("click",()=>openAddTo(id));
+  $("#archBtn").addEventListener("click",()=>{
+    const si=!songs.find(x=>x.id===id).archiviata;archivia(id,si);
+    if(si&&!playCtx)location.hash="";else openSong(id,playCtx?{plId:playCtx.plId}:undefined);
+  });
   $("#szDown").addEventListener("click",()=>setSize(prefs.size-1));
   $("#szUp").addEventListener("click",()=>setSize(prefs.size+1));
   if(pl&&pos>0)$("#prevSong").addEventListener("click",()=>openSong(valid[pos-1],{plId:pl.id}));
@@ -1678,7 +1718,7 @@ $("#importFile").addEventListener("change",e=>{
       const arr=Array.isArray(data)?data:data.songs;
       if(!Array.isArray(arr))throw 0;
       const clean=arr.filter(x=>x&&x.id&&typeof x.title==="string"&&typeof x.body==="string")
-                     .map(x=>({id:String(x.id),lang:x.lang==="it"?"it":"en",title:x.title,body:x.body}));
+                     .map(x=>({id:String(x.id),lang:x.lang==="it"?"it":"en",title:x.title,body:x.body,archiviata:x.archiviata===true}));
       if(!clean.length)throw 0;
       if(!confirm("Importare "+clean.length+" canzoni? Sostituiranno canzoni e playlist attuali "+(token?"su tutti i dispositivi collegati":"su questo dispositivo")+"."))return;
       songs=clean;saveSongs();
@@ -1714,12 +1754,14 @@ function toast(msg){
 }
 backBtn.addEventListener("click",()=>{
   if(playCtx){location.hash="#/pl/"+playCtx.plId;}
+  else if(daArchivio(currentId)){location.hash="#/archivio";}
   else{location.hash="";}
 });
 window.addEventListener("hashchange",route);
 function route(){
   const h=location.hash.replace(/^#\/?/,"");
   const parts=h.split("/").filter(x=>x!=="");
+  if(parts[0]==="archivio"){openArchivio();return;}
   if(parts[0]==="pl"&&parts.length===2){openPlaylist(parts[1]);return;}
   if(parts[0]==="pl"&&parts.length>=3){
     const plId=parts[1],sid=parts[2];
@@ -1736,7 +1778,8 @@ function route(){
 
 /* ============================ UNIONE ============================
    Funzioni senza effetti. Uno stato è {songs,playlists}. */
-const LISTE=[["songs","canzone","delCanzone",x=>[x.lang,x.title,x.body]],["playlists","scaletta","delScaletta",x=>[x.name,x.songIds]]];
+const TESTO=x=>[x.lang,x.title,x.body];
+const LISTE=[["songs","canzone","delCanzone",x=>TESTO(x).concat(!!x.archiviata)],["playlists","scaletta","delScaletta",x=>[x.name,x.songIds]]];
 function uguali(campi,a,b){return JSON.stringify(campi(a))===JSON.stringify(campi(b));}
 function trova(lista,id){return lista.find(x=>x.id===id);}
 // cosa è cambiato da uno stato all'altro, come operazioni per l'archivio
@@ -1774,6 +1817,7 @@ function primoCollegamento(partenza,qui,online,suffisso){
     const p=trova(partenza[k],x.id), o=trova(online[k],x.id);
     if((o&&uguali(campi,x,o))||(p&&uguali(campi,x,p)))return;
     if(!o||(p&&uguali(campi,o,p))){ops.push({op:metti,doc:x});return;}
+    if(k==="songs"&&p&&uguali(TESTO,x,p)){ops.push({op:metti,doc:Object.assign({},o,{archiviata:!!x.archiviata})});return;} // qui solo archiviata: il testo buono è quello online
     const copia=Object.assign({},x,{id:x.id+"-"+suffisso});
     if(k==="songs")copia.title+=" (altra versione)";else copia.name+=" (altra versione)";
     ops.push({op:metti,doc:copia});
@@ -1809,7 +1853,7 @@ function ridisegna(prima){
     const v=trova(prima.songs,currentId), n=trova(songs,currentId);
     if(v&&n&&uguali(LISTE[0][3],v,n))return; // la canzone aperta non è cambiata: non la muovo
     currentId=null;
-  }else if($("#listArea")){renderItems();brandSub.textContent=songs.length+" canzoni";return;}
+  }else if($("#listArea")){renderItems();brandSub.textContent=quante(attive().length);return;}
   route();window.scrollTo(0,y);
 }
 async function sincronizza(){

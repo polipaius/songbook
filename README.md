@@ -10,6 +10,12 @@ Una pagina sola, `index.html`. Ogni push su `main` pubblica da solo (`.github/wo
 - Si salvano in ChordPro (`[Am]parola`): `inRighe()` li mette sopra per l'editor, `inChordPro()` li riporta com'erano. Una riga non toccata resta identica.
 - iPhone: due spazi diventano «. », la riga degli accordi lo corregge da sola; con la tastiera aperta l'editor segue la parte visibile (`adattaEditor`).
 
+## Archivio
+
+- «Archivia» nella pagina della canzone: esce dall'elenco e da «Aggiungi canzoni», non si cancella niente. In fondo all'elenco c'è «Archivio» (`#/archivio`), con «Ripristina» su ogni canzone.
+- La ricerca trova anche le archiviate, in fondo. Nelle scalette che la usano già resta al suo posto, con scritto «archiviata».
+- È il campo `archiviata` della canzone, uguale su tutti i dispositivi collegati.
+
 ## Dove stanno le canzoni
 
 - **Dispositivo collegato:** nell'archivio online di App Studio (repo privata `Polipaius/handpan`, sezione «Canzoni del Songbook» del README), uguale su tutti i dispositivi. Senza rete si scrive lo stesso, parte tutto appena torna.

@@ -91,6 +91,16 @@ test('primo collegamento: le modifiche di qui salgono, niente si perde e niente 
   assert.deepEqual(U.primoCollegamento(partenza, partenza, online, 'z'), []);
 });
 
+test('archiviare è una modifica come le altre, e non crea doppioni al primo collegamento', () => {
+  const arch = (s, v = true) => ({ ...s, archiviata: v });
+  const da = st([c('a', '1'), c('b', '2')]), a = st([arch(c('a', '1')), c('b', '2')]);
+  assert.deepEqual(U.differenze(da, a), [{ op: 'canzone', doc: arch(c('a', '1')) }]);
+  assert.equal(U.differenze(a, st([arch(c('a', '1'), false), c('b', '2')])).length, 1);
+  assert.equal(U.differenze(da, st([arch(c('a', '1'), false), c('b', '2')])).length, 0); // mai archiviata = ripristinata
+  const online = st([c('a', '[Am]1', 9), c('b', '2')]);
+  assert.deepEqual(U.primoCollegamento(da, a, online, 'z'), [{ op: 'canzone', doc: arch(c('a', '[Am]1', 9)) }]);
+});
+
 test('una modifica persa online viene rimandata, una sola volta', () => {
   const base = st([c('a', 'mia', 5), c('b', 'vecchia', 3)]);
   assert.deepEqual(U.perse(base, st([c('a', 'prima', 2), c('b', 'altra', 9)]), []).map(o => o.doc.body), ['mia']);
